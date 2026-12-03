@@ -51,17 +51,55 @@ npm run build       # writes dist/main.js (+ sourcemap)
 npm run dev          # rebuilds on file change, for local iteration
 ```
 
-## Deploying to Webflow
+## Environments & branches
 
-`dist/main.js` is committed so jsDelivr can serve it straight from GitHub —
-no npm publish or CI step needed.
+- **`main`** → staging (the `*.webflow.io` domain). Build and iterate here.
+- **`production`** → live site (`bvnk.com`). Merge `main` into it only once
+  a change has been checked on staging.
 
-In Webflow's site-wide custom code (before `</body>`):
+`dist/main.js` is committed on both branches so jsDelivr can serve it
+straight from GitHub — no npm publish or CI build step needed.
 
-```html
-<script src="https://cdn.jsdelivr.net/gh/<user>/<repo>@<tag>/dist/main.js"></script>
+```
+git checkout production
+git merge main
+git push
 ```
 
-Use a git tag (`v1.0.0`) or commit SHA in the URL, not `@main` — jsDelivr
-caches aggressively per-version, so pinning to a tag and bumping it on
-release is the only reliable way to push updates live.
+A GitHub Action (`.github/workflows/purge-jsdelivr.yml`) purges jsDelivr's
+cache for `dist/main.js` automatically whenever `dist/` changes on `main` or
+`production`, so both script tags below pick up a push within seconds
+instead of waiting out jsDelivr's normal cache window.
+
+## Deploying to Webflow
+
+Each environment's Webflow site has its own custom code (Site Settings →
+Custom Code → before `</body>`), pointing at its own branch:
+
+**Staging** (`*.webflow.io`, site custom code on the staging site):
+
+```html
+<script defer src="https://cdn.jsdelivr.net/gh/devsamg/custom-site-js@main/dist/main.js"
+  onerror="window.__animFail && window.__animFail('custom_js_error')"></script>
+```
+
+**Production** (`bvnk.com`):
+
+```html
+<script defer src="https://cdn.jsdelivr.net/gh/devsamg/custom-site-js@production/dist/main.js"
+  onerror="window.__animFail && window.__animFail('custom_js_error')"></script>
+```
+
+This replaces the old Slater tag:
+
+```html
+<script defer src="https://slater.app/19353/57206.js"
+  onerror="window.__animFail && window.__animFail('slater_error')"></script>
+```
+
+Branch-pinned jsDelivr URLs (`@main`, `@production`) are mutable by design —
+each push updates what they serve (after the purge Action runs), unlike a
+tag-pinned URL (`@v1.0.0`) which jsDelivr caches as immutable forever. That's
+the right tradeoff for staging/production tracking a branch; if you ever
+need a frozen, permanent reference to one exact build, tag a commit and use
+`@<tag>` instead.
