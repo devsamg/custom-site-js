@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import { resolve } from "path";
 
-// GSAP and Lenis are loaded as separate <script> tags in Webflow,
+// GSAP, Lenis, and Swiper are loaded as separate <script> tags in Webflow,
 // so they stay external and are read off window at runtime instead
 // of being bundled into main.js.
 export default defineConfig({
@@ -18,11 +18,12 @@ export default defineConfig({
       // directly to window and self-register against window.gsap — see
       // src/lib/smoothScroll.js, which reads window.ScrollTrigger rather
       // than importing it as a module.
-      external: ["gsap", "lenis"],
+      external: ["gsap", "lenis", "swiper"],
       output: {
         globals: {
           gsap: "gsap",
           lenis: "Lenis",
+          swiper: "Swiper",
         },
       },
     },

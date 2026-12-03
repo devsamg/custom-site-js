@@ -1,23 +1,31 @@
-import { gsap } from "gsap";
 import Lenis from "lenis";
+import { prefersReducedMotion } from "../utils.js";
+
+let lenis = null;
 
 /**
- * Lenis drives scroll; ScrollTrigger needs to stay in sync with it
- * or scroll-linked animations will read stale positions. ScrollTrigger
- * is loaded as its own <script> in Webflow and self-registers against
- * window.gsap, so it's read off window here rather than imported.
+ * Lenis is disabled below 992px (no smooth-scroll hijacking on touch) and
+ * under reduced motion. ScrollTrigger is read off window since it's loaded
+ * as its own <script> and isn't part of the gsap import.
  */
 export function initSmoothScroll() {
-  const lenis = new Lenis();
+  if (!Lenis) return;
 
-  if (window.ScrollTrigger) {
-    lenis.on("scroll", window.ScrollTrigger.update);
+  const enabled = window.innerWidth > 992 && !prefersReducedMotion();
+
+  try {
+    if (enabled && !lenis) {
+      lenis = new Lenis({ autoRaf: true });
+      window.lenis = lenis;
+      if (window.ScrollTrigger) lenis.on("scroll", window.ScrollTrigger.update);
+    } else if (!enabled && lenis) {
+      lenis.destroy();
+      lenis = null;
+      window.lenis = null;
+    }
+  } catch (err) {
+    console.error("[lenis] init failed, continuing without smooth scroll", err);
+    lenis = null;
+    window.lenis = null;
   }
-
-  gsap.ticker.add((time) => {
-    lenis.raf(time * 1000);
-  });
-  gsap.ticker.lagSmoothing(0);
-
-  return lenis;
 }

@@ -8,33 +8,49 @@ jsDelivr.
 
 ```
 src/
-  main.js                 entry point — imports and calls every feature's init()
-  utils.js                small framework-agnostic helpers (qs, qsa, etc.)
+  main.js                     entry point — registers GSAP plugins, then onReady()-wraps every feature's init() in safe()
+  utils.js                    framework-agnostic helpers: qs, qsa, prefersReducedMotion
   lib/
-    smoothScroll.js        Lenis + ScrollTrigger sync
+    core.js                    safe() error boundary, onReady(), afterGeo()
+    depCheck.js                 reports missing gsap/ScrollTrigger/SplitText/Swiper/lottie
+    reducedMotionCss.js         injects the prefers-reduced-motion CSS safety net
+    registerGsapPlugins.js       registers SplitText/ScrollTrigger with gsap
+    smoothScroll.js             Lenis init (disabled <992px or reduced motion)
   features/
-    exampleFeature/        template — copy this folder per migrated Slater function
-      index.js             init*()/apply*() exports, the only file main.js imports from
-      config.js            selector, durations, easing — tweakable constants
+    exampleFeature/             template for any future migration — copy this per new function
+    firstSpacer/                flags the first .c-spacing element
+    cmsFilter/                  CMS filtering (multi-group, single/multi target+name match)
+    loadMore/                   CMS load-more, paired with cmsFilter
+    cssMarquee/                 rAF-driven logo marquee (hover ease, offscreen pause)
+    reportDemo/                 fade-out-and-hide demo gate
+    splitSection/                accordion split section, ScrollTrigger auto-opens first item
+    maskTextReveal/              line/word mask reveal for [b-split-heading]/[b-split-body]
+    splitTextDataAttr/           same reveal pattern for [data-split="heading"|"body"]
+    backgroundGradient/          scroll-scrubbed background color transitions
+    heroSwiper/                  hero slider: thumbs, progress bars, GSAP line-reveal + image wipe
+    swiperCards/                 multi-instance card slider, optional scrollbar/breakpoint gate
+    accolades/                  ⚠️ partially migrated — see TODO in index.js, needs the rest of the Slater source
 dist/
-  main.js                  built bundle, committed to the repo, this is what jsDelivr serves
+  main.js                      built bundle, committed to the repo, this is what jsDelivr serves
 ```
 
-Each feature gets its own folder under `src/features/`. One Slater function
-= one feature folder. Keep the folder self-contained (its own config, helpers,
-etc.) and export a single `initX()` from `index.js` that `main.js` calls.
+Each feature gets its own folder under `src/features/`. Keep the folder
+self-contained (its own config, helpers, etc.) and export a single
+`initX()` from `index.js` that `main.js` calls — `main.js` is the only
+place that wraps calls in `safe()`/`onReady()`, feature modules stay plain.
 
-GSAP, its plugins (ScrollTrigger, etc.), and Lenis are **not** bundled —
-they're loaded as separate `<script>` tags directly in Webflow (as they
-already are), and this build treats `gsap`/`lenis` as externals that read
-off `window.gsap` / `window.Lenis`. GSAP plugin scripts attach themselves
-straight to `window` and self-register once `window.gsap` exists, so load
-order in Webflow matters:
+GSAP, its plugins (ScrollTrigger, etc.), Lenis, and Swiper are **not**
+bundled — they're loaded as separate `<script>` tags directly in Webflow
+(as they already are), and this build treats `gsap`/`lenis`/`swiper` as
+externals that read off `window.gsap` / `window.Lenis` / `window.Swiper`.
+GSAP plugin scripts attach themselves straight to `window` and self-register
+once `window.gsap` exists, so load order in Webflow matters:
 
 1. `gsap.min.js`
 2. any GSAP plugins (`ScrollTrigger.min.js`, etc.)
 3. `lenis.min.js`
-4. this bundle's `<script>` tag, last
+4. `swiper-bundle.min.js`
+5. this bundle's `<script>` tag, last
 
 ## Migrating a Slater function
 
