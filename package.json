@@ -1,0 +1,14 @@
+{
+  "name": "custom-site-js",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Custom JS for the Webflow site, bundled and served via jsDelivr.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
