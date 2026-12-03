@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "../../utils.js";
+import { getFilterTransitionDelay } from "../../utils.js";
 
 /**
  * CMS filtering, multi-group / multi-match. Per [data-filter-group]:
@@ -9,7 +9,7 @@ import { prefersReducedMotion } from "../../utils.js";
  * instead of a static [data-filter-name] attribute.
  */
 export function initCmsFilter() {
-  const transitionDelay = prefersReducedMotion() ? 0 : 300;
+  const transitionDelay = getFilterTransitionDelay();
   const groups = [...document.querySelectorAll("[data-filter-group]")];
 
   groups.forEach((group) => {
@@ -101,9 +101,14 @@ export function initCmsFilter() {
       }
     };
 
+    let initialized = false;
+
     const paint = (rawTarget) => {
       const target = (rawTarget || "").trim().toLowerCase();
-      if ((target === "all" || target === "reset") && !hasRealActive()) return;
+      // Skip redundant resets (e.g. clicking "all" while already all-active),
+      // but always let the first call through so initial button state syncs.
+      if (initialized && (target === "all" || target === "reset") && !hasRealActive()) return;
+      initialized = true;
 
       if (target === "all" || target === "reset") {
         resetAll();

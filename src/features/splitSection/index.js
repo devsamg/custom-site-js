@@ -56,7 +56,10 @@ export function initSplitSection() {
       trigger: wrapper,
       start: "top 50%",
       once: true,
-      onEnter: () => openItem(items[0]),
+      onEnter: () => {
+        items.forEach((i) => i !== items[0] && closeItem(i));
+        openItem(items[0]);
+      },
     });
   });
 }

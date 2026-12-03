@@ -18,6 +18,8 @@ export function initSwiperCards() {
     mobile: "(max-width: 767px)",
   };
 
+  const refreshers = [];
+
   document.querySelectorAll("[b-swiper-cards]").forEach((root) => {
     const cardsContainer = root.querySelector("[b-swiper]");
     if (!cardsContainer || cardsContainer.swiper) return;
@@ -86,6 +88,8 @@ export function initSwiperCards() {
       lockSnapsToSlides();
       syncUI();
     }
+
+    refreshers.push(refresh);
 
     // ---- Handlers (named so they can be removed on disable) ----
     const onNext = (e) => {
@@ -176,9 +180,13 @@ export function initSwiperCards() {
       mq.addEventListener("change", sync);
       sync();
     }
-
-    // These no-op while the swiper is disabled
-    window.addEventListener("load", refresh);
-    window.addEventListener("resize", () => requestAnimationFrame(refresh));
   });
+
+  // One shared load/resize listener for every instance on the page (refresh()
+  // no-ops for disabled instances) instead of a listener per slider.
+  if (refreshers.length) {
+    const refreshAll = () => refreshers.forEach((refresh) => refresh());
+    window.addEventListener("load", refreshAll);
+    window.addEventListener("resize", () => requestAnimationFrame(refreshAll));
+  }
 }

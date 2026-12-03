@@ -1,12 +1,12 @@
-import { prefersReducedMotion } from "../../utils.js";
+import { getFilterTransitionDelay } from "../../utils.js";
 
 /**
  * CMS load-more, paired with cmsFilter — shares [data-filter-group] /
- * [data-filter-name] / [data-filter-status]. transitionDelay must stay in
- * sync with cmsFilter's (and the CSS transition it matches).
+ * [data-filter-name] / [data-filter-status] and the same transition delay
+ * (see getFilterTransitionDelay in utils.js).
  */
 export function initLoadMore() {
-  const transitionDelay = prefersReducedMotion() ? 0 : 300;
+  const transitionDelay = getFilterTransitionDelay();
   const groups = [...document.querySelectorAll("[data-filter-group]")];
 
   groups.forEach((group) => {

@@ -19,3 +19,10 @@ const reducedMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
 export function prefersReducedMotion() {
   return reducedMotionMQ.matches;
 }
+
+// Shared between cmsFilter and loadMore — they animate the same
+// [data-filter-status] transition and must stay in lockstep or load-more's
+// re-apply timeout fires before/after the filter's own CSS transition ends.
+export function getFilterTransitionDelay() {
+  return prefersReducedMotion() ? 0 : 300;
+}

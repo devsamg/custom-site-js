@@ -20,7 +20,11 @@ export function initHeroSwiper() {
   const nextEl = document.querySelector("[b-swiper-wrapper] [b-swiper-next]");
   const controls = document.querySelector("[b-swiper-controls]");
   const thumbWrapper = document.querySelector("[b-swiper-thumb-wrapper]");
-  const duration = Number(wrapper.getAttribute("b-swiper-duration")) * 1000 || 3000;
+  const durationAttr = wrapper.getAttribute("b-swiper-duration");
+  const parsedDuration = Number(durationAttr);
+  // `|| 3000` would also catch an explicit duration of 0 — check for that
+  // rather than falling back on any falsy value.
+  const duration = durationAttr !== null && !Number.isNaN(parsedDuration) ? parsedDuration * 1000 : 3000;
 
   const swiperEl = document.querySelector("[b-swiper-wrapper] [b-swiper]");
   // Reduced motion: no auto-advancing slides (prev/next, thumbs and swipe still work).
