@@ -10,6 +10,13 @@
  *
  * afterGeo(): runs fn once the geo script has revealed the page
  * (immediately if it never hid it), with a 3s backup timeout.
+ *
+ * whenReady(): polls until check() is true, then runs fn (with a backup
+ * timeout so a dependency that never shows up doesn't hang everything
+ * forever). Needed because Webflow's native GSAP integration doesn't load
+ * like a plain ordered <script defer> — it can still be loading after our
+ * bundle's own defer script has already executed, so "defer means it's
+ * ready" doesn't hold for it the way it does for our other libraries.
  */
 
 const reportedFailures = new Set();
@@ -50,4 +57,13 @@ export function afterGeo(fn) {
   if (!document.documentElement.classList.contains("geo-hiding") || window.__geoShown) return go();
   window.addEventListener("geo:shown", go, { once: true });
   setTimeout(go, 3000); // backup in case the event never comes
+}
+
+export function whenReady(check, fn, { timeout = 5000, interval = 30 } = {}) {
+  const start = Date.now();
+  (function poll() {
+    if (check()) return fn();
+    if (Date.now() - start >= timeout) return fn(); // give up; checkDependencies() reports what's still missing
+    setTimeout(poll, interval);
+  })();
 }
