@@ -3,11 +3,6 @@ import { gsap } from "gsap";
 /**
  * Scroll-scrubbed background color transitions on [data-body], driven by
  * [data-gradient="one"] and [data-gradient="two"] trigger sections.
- *
- * NOTE: the call site for this wasn't visible in the Slater source as
- * pasted during migration — it's wired into src/main.js on the assumption
- * it should run like every other reveal module. Verify against the live
- * site/Slater export and remove the main.js call if this turns out unused.
  */
 export function initBackgroundGradient() {
   const body = document.querySelector("[data-body]");

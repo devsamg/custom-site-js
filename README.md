@@ -29,7 +29,7 @@ src/
     backgroundGradient/          scroll-scrubbed background color transitions
     heroSwiper/                  hero slider: thumbs, progress bars, GSAP line-reveal + image wipe
     swiperCards/                 multi-instance card slider, optional scrollbar/breakpoint gate
-    accolades/                  ⚠️ partially migrated — see TODO in index.js, needs the rest of the Slater source
+    accolades/                   centered looped slider with clone-based infinite scroll + bullets
 dist/
   main.js                      built bundle, committed to the repo, this is what jsDelivr serves
 ```
