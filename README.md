@@ -1,8 +1,7 @@
 # custom-site-js
 
-Custom JavaScript for the Webflow site. Replaces the old Slater.app script —
-code lives here, builds to a single bundle, and gets served to Webflow via
-jsDelivr.
+Custom JavaScript for the Webflow site. Code lives here, builds to a single
+bundle, and gets served to Webflow via jsDelivr.
 
 ## Structure
 
@@ -17,7 +16,7 @@ src/
     registerGsapPlugins.js       registers SplitText/ScrollTrigger with gsap
     smoothScroll.js             Lenis init (disabled <992px or reduced motion)
   features/
-    exampleFeature/             template for any future migration — copy this per new function
+    exampleFeature/             template for a new feature — copy this per new function
     firstSpacer/                flags the first .c-spacing element
     cmsFilter/                  CMS filtering (multi-group, single/multi target+name match)
     loadMore/                   CMS load-more, paired with cmsFilter
@@ -52,10 +51,10 @@ once `window.gsap` exists, so load order in Webflow matters:
 4. `swiper-bundle.min.js`
 5. this bundle's `<script>` tag, last
 
-## Migrating a Slater function
+## Adding a feature
 
 1. Copy `src/features/exampleFeature/` to `src/features/{name}/`.
-2. Port the Slater code into `index.js`, move any tunable values into `config.js`.
+2. Write the behavior in `index.js`, move any tunable values into `config.js`.
 3. Import and call `init{Name}()` from `src/main.js`.
 4. `npm run build`, check `dist/main.js`, commit.
 
@@ -104,13 +103,6 @@ Custom Code → before `</body>`), pointing at its own branch:
 ```html
 <script defer src="https://cdn.jsdelivr.net/gh/devsamg/custom-site-js@production/dist/main.js"
   onerror="window.__animFail && window.__animFail('custom_js_error')"></script>
-```
-
-This replaces the old Slater tag:
-
-```html
-<script defer src="https://slater.app/19353/57206.js"
-  onerror="window.__animFail && window.__animFail('slater_error')"></script>
 ```
 
 Branch-pinned jsDelivr URLs (`@main`, `@production`) are mutable by design —
